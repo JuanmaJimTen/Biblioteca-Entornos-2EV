@@ -43,61 +43,71 @@ const obtenerAutores = async () => {
     }
 };
 
-    listaAutoresDiv.addEventListener('click', async (e) => {
-        if (e.target.classList.contains('btn-editar')) {
-            editandoAutor = true;
-            idAutorAEditar = e.target.getAttribute('data-id');
+listaAutoresDiv.addEventListener('click', async (e) => {
+    if (e.target.classList.contains('btn-editar')) {
+        editandoAutor = true;
+        idAutorAEditar = e.target.getAttribute('data-id');
 
-            document.getElementById('nombre').value = e.target.getAttribute('data-nombre');
-            document.getElementById('ano_nacimiento').value = e.target.getAttribute('data-nacimiento');
-            document.getElementById('nacionalidad').value = e.target.getAttribute('data-nacionalidad');
+        document.getElementById('nombre').value = e.target.getAttribute('data-nombre');
+        document.getElementById('ano_nacimiento').value = e.target.getAttribute('data-nacimiento');
+        document.getElementById('nacionalidad').value = e.target.getAttribute('data-nacionalidad');
 
-            formAutor.querySelector('button').innerText = 'Guardar Cambios';
-        }
+        formAutor.querySelector('button').innerText = 'Guardar Cambios';
+    }
 
-        if (e.target.classList.contains('btn-eliminar')) {
-            const id = e.target.getAttribute('data-id');
-            if (confirm('¿Estás seguro de que deseas eliminar este autor?')) {
+    if (e.target.classList.contains('btn-eliminar')) {
+        const id = e.target.getAttribute('data-id');
+        if (confirm('¿Estás seguro de que deseas eliminar este autor?')) {
+            try {
                 await axios.delete(`${URL_API}/${id}`);
                 obtenerAutores();
                 alert('Autor eliminado con éxito');
-            }
-        }
-    });
-
-    formAutor.addEventListener('submit', async (e) => {
-        e.preventDefault();
-
-        const nuevoAutor = {
-            nombre: document.getElementById('nombre').value,
-            ano_nacimiento: document.getElementById('ano_nacimiento').value,
-            nacionalidad: document.getElementById('nacionalidad').value
-        };
-
-        if (nuevoAutor.nombre.trim() === '') {
-            alert('El nombre del autor no puede estar vacío.');
-            return;
-        }
-
-        try {
-            if (editandoAutor) {
-                await axios.put(`${URL_API}/${idAutorAEditar}`, nuevoAutor);
-                editandoAutor = false;
-                idAutorAEditar = null;
-                formAutor.querySelector('button').innerText = 'Agregar Autor';
-                alert('Autor editado con éxito');
-            } else {
-                await axios.post(URL_API, nuevoAutor);
-                alert('Autor registrado con éxito');
-            }
-
-            formAutor.reset();
-            obtenerAutores();
+            } catch (error) {
+                console.error('Error al eliminar el autor.', error)
             
-        } catch (error) {
-            console.error('Error al registrar autor:', error);
-            alert('Error al registrar autor');
+                if (error.response && error.response.data && error.response.data.error) {
+                        alert(error.response.data.error);
+                } else {
+                        alert('Error al intentar eliminar el autor.');
+                }
+            }
         }
-    });
+    }
+});
 
-    obtenerAutores();
+formAutor.addEventListener('submit', async (e) => {
+    e.preventDefault();
+
+    const nuevoAutor = {
+        nombre: document.getElementById('nombre').value,
+        ano_nacimiento: document.getElementById('ano_nacimiento').value,
+        nacionalidad: document.getElementById('nacionalidad').value
+    };
+
+    if (nuevoAutor.nombre.trim() === '') {
+        alert('El nombre del autor no puede estar vacío.');
+        return;
+    }
+
+    try {
+        if (editandoAutor) {
+            await axios.put(`${URL_API}/${idAutorAEditar}`, nuevoAutor);
+            editandoAutor = false;
+            idAutorAEditar = null;
+            formAutor.querySelector('button').innerText = 'Agregar Autor';
+            alert('Autor editado con éxito');
+        } else {
+            await axios.post(URL_API, nuevoAutor);
+            alert('Autor registrado con éxito');
+        }
+
+        formAutor.reset();
+        obtenerAutores();
+            
+    } catch (error) {
+        console.error('Error al registrar autor:', error);
+        alert('Error al registrar autor');
+    }
+});
+
+obtenerAutores();

@@ -72,6 +72,14 @@ app.put('/autores/:id', async (req, res) => {
 app.delete('/autores/:id', async (req, res) => {
     try {
         const { id } = req.params;
+
+        const librosAsociados = await db('libros').where({id_autor: id});
+        if (librosAsociados.length >0) {
+            return res.status(400).json({
+                error: 'No se puede eliminar el autor porque tiene libros asociados. Elimina sus libros primero.'
+            });
+        }
+
         const eliminado = await db('autores').where({ id }).del();
 
         if (!eliminado) return res.status(404).json({ error: 'Autor no encontrado' });
